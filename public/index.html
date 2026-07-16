@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Collab-On-Canvas</title>
+    <link rel="icon" href="favicon.png" />
+    <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
+      integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <div class="toolbar">
+        <div class="toolbar-name">
+          <h2>Real-time Whiteboard</h2>
+        </div>
+
+        <div class="toolbar-color-palette">
+          <button class="color-btn" id="green" title="green"></button>
+          <button class="color-btn" id="yellow" title="yellow"></button>
+          <button class="color-btn" id="black" title="black"></button>
+          <button class="color-btn" id="red" title="red"></button>
+          <button class="color-btn" id="blue" title="blue"></button>
+          <button class="color-btn" id="pink" title="pink"></button>
+          <button class="color-btn" id="orange" title="orange"></button>
+        </div>
+
+        <div class="toolbar-brush">
+          <input
+            type="range"
+            min="1"
+            max="50"
+            value="5"
+            id="brush-size"
+            title="width"
+          />
+          <span id="brush-value">5</span>
+        </div>
+
+        <div class="toolbar-eraser">
+          <button class="eraser-btn" title="eraser">
+            <i class="fa-solid fa-eraser"></i>
+          </button>
+        </div>
+
+        <div class="toolbar-actions">
+          <button class="clear-btn" title="clear">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+
+        <div class="toolbar-save">
+          <button class="save-btn" title="download">
+            <i class="fa-regular fa-circle-down"></i>
+          </button>
+        </div>
+
+        <div class="tollbar-add">
+          <button class="add-btn" title="add people">
+            <i class="fa-solid fa-user-plus"></i>
+          </button>
+        </div>
+
+        <div class="toolbar-leave">
+          <button class="leave-btn" title="leave room">
+            <i class="fa-solid fa-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="main-canvas">
+        <canvas id="canvas"></canvas>
+      </div>
+
+      <div class="footer">
+        <p>Collab-On-Canvas with <i class="fa-solid fa-heart"></i> by Kallol</p>
+
+        <div class="footer-icons">
+          <a
+            href="https://www.linkedin.com/in/kallol-mukherjee-444124389/"
+            target="_blank"
+          >
+            <i class="fa-brands fa-square-linkedin"></i>
+          </a>
+
+          <a href="https://github.com/Kallol-JU" target="_blank">
+            <i class="fa-brands fa-square-github"></i>
+          </a>
+
+          <a href="https://x.com/KallolM69942175" target="_blank">
+            <i class="fa-brands fa-square-x-twitter"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay">
+      <div class="content">
+        <button id="x">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <div>
+          <button id="create">Create</button>
+        </div>
+
+        <span>OR</span>
+        <div>
+          <input type="text" id="text" />
+          <button id="join">Join</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1,8 +1,8 @@
-# Collab-On-Canvas
+# CANVAS.IO
 
 A real-time, room-based collaborative whiteboard application built with Node.js, Socket.IO, and the HTML5 Canvas API. This app allows users to draw alone in "Solo Mode" or create and join private rooms to draw with others in real-time.
 
-(Feel free to replace this with your own screenshot!)
+
 
 ## Core Features
 
@@ -96,11 +96,11 @@ To run this project on your local machine:
 
 Clone the repository:
 
-
+## https://github.com/Kashak2004/wHiteboard.git
 
 Navigate to the directory:
 
-cd Collab-whiteboard
+cd wHiteboard
 
 Install backend dependencies:
 
@@ -137,4 +137,4 @@ GitHub: @Kashak2004
 
 ## live link
 
-https://collab-whiteboard-ysad.onrender.com
+https://canvas-io-xejr.onrender.com

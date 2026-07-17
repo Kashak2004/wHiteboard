@@ -71,11 +71,11 @@ body {
 }
 
 #green {
-  background-color: #28a745;
+  background-color: #39a728;
 }
 
 #yellow {
-  background-color: #ffc107;
+  background-color: #ffea07;
 }
 
 #black {
@@ -83,19 +83,19 @@ body {
 }
 
 #red {
-  background-color: #dc3545;
+  background-color: #dc3564;
 }
 
 #blue {
-  background-color: #007bff;
+  background-color: #00aeff;
 }
 
 #pink {
-  background-color: #e83e8c;
+  background-color: #8e0444;
 }
 
 #orange {
-  background-color: #ffa500;
+  background-color: #ffff00;
 }
 
 .toolbar-brush {

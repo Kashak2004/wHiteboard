@@ -28,27 +28,29 @@
 
 </div>
 
+---
+
 ## About Canvas.io
 
-**Canvas.io** is a real-time collaborative whiteboard evolved into a decoupled, production-ready studio showcasing WebSocket synchronization and practical AI features.
+**Canvas.io** started as a simple HTML5 drawing board and evolved into a decoupled, production-deployed studio built to showcase real-time WebSocket engineering and practical AI integrations.
 
-It opens with a clean landing page, handles free-tier cold starts with a live `/health` wake-up loader, syncs rooms directly in the URL (`/room/:roomId`), and pairs multiplayer collaboration with a Gemini-powered drawing coach and art grader.
+Instead of dropping users onto a bare canvas, it opens with a clean landing page, handles free-tier cold starts with a live `/health` wake-up loader, syncs rooms directly in the URL (`/room/:roomId`), and pairs multiplayer collaboration with an AI coach that guides learners step by step and grades finished sketches.
 
-> Backend API: **[canvas-io-xejr.onrender.com](https://canvas-io-xejr.onrender.com)**
+> Live site: **[w-hiteboard-omega.vercel.app](https://w-hiteboard-omega.vercel.app/)** · Backend API: **[canvas-io-xejr.onrender.com](https://canvas-io-xejr.onrender.com)**
 
 ## What you can do
 
-| Feature | What it includes |
-| :--- | :--- |
-| **Free Draw Studio** | Responsive HTML5 canvas with vibrant colors, adjustable brush sizes, eraser, and clean white-background PNG export |
-| **URL-Synced Rooms** | Instant shareable `/room/:roomId` links that auto-join and re-join on reconnect with full drawing history |
-| **Live Cursors & Presence** | Throttled `cursor-move` broadcasts (~22Hz) with colored name badges, active user count, and *"X is drawing…"* indicators |
-| **Latency Ping Badge** | Real WebSocket round-trip latency readout (`ms`) measured every 5 seconds via `ping-check` |
-| **Synced Undo / Redo / Clear** | Per-stroke IDs stored on the server so Undo (`Ctrl/Cmd+Z`), Redo (`Ctrl/Cmd+Y`), and Clear stay identical for every collaborator |
-| **Magic Shape Auto-Snap** | Zero-API local geometry recognizer that snaps rough freehand strokes into crisp lines, circles, ellipses, squares, rectangles, and triangles—synced across the room |
-| **AI Drawing Guide** | Gemini-powered 4–5 step drawing coach with difficulty modes (`easy` / `medium` / `hard`), color tips, and a checkable progress list |
-| **AI Art Grading** | Captures the canvas as PNG and sends it to Gemini Vision for a score (`/100`), grade badge, strengths, 2 improvement tips, and room-wide score toast |
-| **Wake-Up Loading Screen** | Pings `/health` on load with a progress animation and a *Continue in Solo Mode* escape hatch during Render cold starts |
+| Feature | What it includes | Availability |
+| :--- | :--- | :--- |
+| **Free Draw Studio** | Responsive HTML5 canvas with vibrant colors, adjustable brush sizes, eraser, and clean white-background PNG export | Available |
+| **URL-Synced Rooms** | Instant shareable `/room/:roomId` links that auto-join and re-join on reconnect with full drawing history | Available |
+| **Live Cursors & Presence** | Throttled `cursor-move` broadcasts (~22Hz) with colored name badges, active user count, and *"X is drawing…"* indicators | Available |
+| **Latency Ping Badge** | Real WebSocket round-trip latency readout (`ms`) measured every 5 seconds via `ping-check` | Available |
+| **Synced Undo / Redo / Clear** | Per-stroke IDs stored on the server so Undo (`Ctrl/Cmd+Z`), Redo (`Ctrl/Cmd+Y`), and Clear stay identical for every collaborator | Available |
+| **Magic Shape Auto-Snap** | Zero-API local geometry recognizer that snaps rough freehand strokes into crisp lines, circles, ellipses, squares, rectangles, and triangles—synced across the room | Available |
+| **AI Drawing Guide** | Gemini-powered 4–5 step drawing coach with difficulty modes (`easy` / `medium` / `hard`), color tips, and a checkable progress list | Available |
+| **AI Art Grading** | Captures the canvas as PNG and sends it to Gemini Vision for a score (`/100`), grade badge, strengths, 2 improvement tips, and room-wide score toast | Available |
+| **Wake-Up Loading Screen** | Pings `/health` on load with a progress animation and a *Continue in Solo Mode* escape hatch during Render cold starts | Available |
 
 ## WebSocket Events
 
@@ -64,94 +66,8 @@ It opens with a clean landing page, handles free-tier cold starts with a live `/
 
 ## Getting Started
 
+Clone the repository and run the backend and frontend in separate terminals:
+
 ```bash
-git clone https://github.com/Kashak2004/wHiteboard.git
+git clone [https://github.com/Kashak2004/wHiteboard.git](https://github.com/Kashak2004/wHiteboard.git)
 cd wHiteboard
-```
-
-**1. Start the backend**
-```bash
-cd backend
-npm install
-cp .env.example .env
-# Add your GEMINI_API_KEY in backend/.env for AI Coach features
-npm start
-```
-
-**2. Start the frontend**
-```bash
-cd frontend
-npm install
-cp .env.example .env
-npm run dev
-```
-
-Frontend runs at `http://localhost:5173` and connects to the backend at `http://localhost:8080`.
-
-## Environment Variables
-
-### `backend/.env`
-
-| Variable | Description | Example |
-| :--- | :--- | :--- |
-| `PORT` | Server port (auto-managed by Render — omit on Render) | `8080` |
-| `CLIENT_URL` | Comma-separated allowed CORS origins | `http://localhost:5173,https://your-app.vercel.app` |
-| `GEMINI_API_KEY` | Google AI Studio key for `/api/ai/guide` and `/api/ai/grade` | `AIza...` |
-| `GEMINI_MODEL` | Optional Gemini model override | `gemini-3.5-flash-lite` |
-
-### `frontend/.env`
-
-| Variable | Description | Example |
-| :--- | :--- | :--- |
-| `VITE_BACKEND_URL` | Public URL of the backend server (leave empty to use Vite dev proxy) | `http://localhost:8080` |
-
-## Project Structure
-
-```text
-wHiteboard/
-├── backend/
-│   ├── .env.example
-│   ├── package.json
-│   └── server.js              # Express + Socket.IO server, CORS, rate limiter & Gemini Vision routes
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── AICoachPanel.jsx
-│   │   │   ├── Canvas.jsx
-│   │   │   ├── Colorpalate.jsx
-│   │   │   ├── LoadingScreen.jsx
-│   │   │   ├── RoomModal.jsx
-│   │   │   ├── SocialFooter.jsx
-│   │   │   ├── StatusCard.jsx
-│   │   │   ├── ToastProvider.jsx
-│   │   │   └── Toolbar.jsx
-│   │   ├── pages/
-│   │   │   ├── LandingPage.jsx
-│   │   │   └── WorkspacePage.jsx
-│   │   ├── utils/
-│   │   │   └── shapeSnap.js   # Local Magic Shape geometry recognizer
-│   │   ├── App.jsx
-│   │   ├── index.css
-│   │   └── main.jsx
-│   ├── vercel.json            # SPA rewrite for /room/:roomId refreshes
-│   ├── vite.config.js
-│   └── package.json
-└── README.md
-```
-
-## Deployment
-
-- **Backend on Render:** Root Directory `backend`, Build Command `npm install`, Start Command `npm start`. Set `CLIENT_URL`, `GEMINI_API_KEY`, and `GEMINI_MODEL` (`gemini-3.5-flash-lite`) in Render's Environment tab.
-- **Frontend on Vercel:** Root Directory `frontend`, Framework Preset `Vite`. Set `VITE_BACKEND_URL` to your live Render URL. `frontend/vercel.json` handles SPA rewrites so refreshes on `/room/:roomId` never 404.
-
-## Author
-
-**Kashak Nonia**
-
-- GitHub: https://github.com/Kashak2004
-- LinkedIn: https://www.linkedin.com/in/kashak-nonia
-
-<p align="center">
-  Made with ♥ by <a href="https://github.com/Kashak2004">Kashak</a>
-</p>

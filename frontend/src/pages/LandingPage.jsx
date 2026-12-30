@@ -76,7 +76,7 @@ function LandingPage({ serverReady = false }) {
           <div>
             <div className="animate-fade-up delay-100 mb-5 inline-flex items-center gap-1.5 rounded-full border border-teal-200/80 bg-white/80 px-3.5 py-1 text-[11px] font-semibold text-teal-700 shadow-sm backdrop-blur">
               <Sparkles size={12} strokeWidth={2.2} className="text-pink-500" />
-              Real-time Collaborative Whiteboard · Socket.IO
+              Real-time WebSockets · Gemini Vision AI Coach
             </div>
 
             <h1 className="animate-fade-up delay-200 text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-900 sm:text-5xl">
@@ -267,13 +267,16 @@ function LandingPage({ serverReady = false }) {
             </span>
           </button>
 
-          <div className="animate-fade-up delay-400 rounded-2xl border border-fuchsia-100 bg-white/85 p-6 shadow-[0_10px_28px_rgba(217,70,239,0.07)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-1 hover:border-fuchsia-200">
+          <Link
+            to="/draw?ai=1"
+            className="group animate-fade-up delay-400 rounded-2xl border border-fuchsia-100 bg-white/88 p-6 shadow-[0_10px_28px_rgba(217,70,239,0.07)] backdrop-blur-xl transition-all duration-200 hover:-translate-y-1 hover:border-fuchsia-300 hover:shadow-[0_16px_38px_rgba(217,70,239,0.14)]"
+          >
             <div className="mb-4 flex items-center justify-between">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-500 to-amber-500 text-white shadow-md shadow-pink-500/25">
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-500 to-amber-500 text-white shadow-md shadow-pink-500/25 transition-transform duration-200 group-hover:scale-105">
                 <Sparkles size={18} strokeWidth={1.9} />
               </div>
               <span className="rounded-full bg-gradient-to-r from-fuchsia-50 to-amber-50 px-2.5 py-0.5 text-[10px] font-bold text-fuchsia-600 ring-1 ring-fuchsia-200/70">
-                Coming Soon
+                Live Now
               </span>
             </div>
             <h2 className="text-sm font-bold text-slate-900">
@@ -283,7 +286,11 @@ function LandingPage({ serverReady = false }) {
               Step-by-step guided drawing prompts for kids and learners, plus
               instant Gemini Vision scores and tips.
             </p>
-          </div>
+            <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-fuchsia-600 group-hover:text-fuchsia-700">
+              Try AI Coach
+              <ArrowRight size={13} strokeWidth={2.2} className="transition-transform group-hover:translate-x-0.5" />
+            </span>
+          </Link>
         </section>
 
         {/* Footer */}

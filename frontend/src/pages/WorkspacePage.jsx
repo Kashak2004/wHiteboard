@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { io } from "socket.io-client";
 
 import Toolbar from "../components/Toolbar";
@@ -7,6 +7,7 @@ import Canvas from "../components/Canvas";
 import RoomModal from "../components/RoomModal";
 import StatusCard from "../components/StatusCard";
 import SocialFooter from "../components/SocialFooter";
+import AICoachPanel from "../components/AICoachPanel";
 import { useToast } from "../components/ToastProvider";
 
 function getDisplayName() {
@@ -23,12 +24,16 @@ function getDisplayName() {
 
 function WorkspacePage() {
   const { roomId: urlRoomId } = useParams();
+  const [searchParams] = useSearchParams();
+  const canvasCaptureRef = useRef(null);
   const navigate = useNavigate();
   const toast = useToast();
 
   const [selectedColor, setSelectedColor] = useState("black");
   const [brushSize, setBrushSize] = useState(5);
   const [showRoomModal, setShowRoomModal] = useState(false);
+  const [showAICoach, setShowAICoach] = useState(searchParams.get("ai") === "1");
+  const [magicShapeEnabled, setMagicShapeEnabled] = useState(true);
   const [socket, setSocket] = useState(null);
 
   const [roomUsers, setRoomUsers] = useState([]);
@@ -84,12 +89,20 @@ function WorkspacePage() {
 
     socket.on("connect", joinRoom);
     socket.on("room-presence", handlePresence);
+    const handleSharedGrade = ({ artistName, score, grade, topic } = {}) => {
+      if (artistName !== getDisplayName()) {
+        toast.info(`${artistName} scored ${score}/100 (${grade}) on "${topic}"!`);
+      }
+    };
+
     socket.on("history-meta", handleHistoryMeta);
+    socket.on("ai-grade-shared", handleSharedGrade);
 
     return () => {
       socket.off("connect", joinRoom);
       socket.off("room-presence", handlePresence);
       socket.off("history-meta", handleHistoryMeta);
+      socket.off("ai-grade-shared", handleSharedGrade);
     };
   }, [socket, currentRoom]);
 
@@ -190,6 +203,11 @@ function WorkspacePage() {
           selectedColor={selectedColor}
           brushSize={brushSize}
           currentRoom={currentRoom}
+          captureRef={canvasCaptureRef}
+          magicShapeEnabled={magicShapeEnabled}
+          onShapeSnapped={(shapeName) => {
+            toast.info(`Snapped to ${shapeName}!`, 1800);
+          }}
           onHistoryMetaChange={({ canUndo: u, canRedo: r }) => {
             setCanUndo(Boolean(u));
             setCanRedo(Boolean(r));
@@ -229,9 +247,27 @@ function WorkspacePage() {
             onLeaveRoom={handleLeaveRoom}
             isInRoom={currentRoom !== null}
             roomCount={roomCount}
+            onToggleAI={() => setShowAICoach((prev) => !prev)}
+            isAIOpen={showAICoach}
+            magicShapeEnabled={magicShapeEnabled}
+            onToggleMagicShape={() => {
+              setMagicShapeEnabled((prev) => {
+                const next = !prev;
+                toast.info(next ? "Magic Shape ON" : "Magic Shape OFF", 1600);
+                return next;
+              });
+            }}
           />
         </div>
       </div>
+
+      <AICoachPanel
+        isOpen={showAICoach}
+        onClose={() => setShowAICoach(false)}
+        onCaptureCanvas={() => canvasCaptureRef.current?.()}
+        currentRoom={currentRoom}
+        artistName={getDisplayName()}
+      />
 
       <RoomModal
         isOpen={showRoomModal}

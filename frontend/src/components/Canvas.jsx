@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { detectAndSnapShape } from "../utils/shapeSnap";
 
 const CURSOR_THROTTLE_MS = 45;
 const CURSOR_IDLE_HIDE_MS = 6000;
@@ -9,6 +10,9 @@ function Canvas({
   brushSize = 5,
   currentRoom = null,
   onHistoryMetaChange,
+  captureRef = null,
+  magicShapeEnabled = true,
+  onShapeSnapped,
 }) {
   const canvasRef = useRef(null);
 
@@ -16,6 +20,9 @@ function Canvas({
   const brushSizeRef = useRef(brushSize);
   const currentRoomRef = useRef(currentRoom);
   const onHistoryMetaChangeRef = useRef(onHistoryMetaChange);
+  const magicShapeRef = useRef(magicShapeEnabled);
+  const onShapeSnappedRef = useRef(onShapeSnapped);
+  const activeRemoteStrokeRef = useRef(null);
 
   // Local undo/redo stacks for solo mode
   const localStrokesRef = useRef([]);
@@ -48,6 +55,14 @@ function Canvas({
   useEffect(() => {
     onHistoryMetaChangeRef.current = onHistoryMetaChange;
   }, [onHistoryMetaChange]);
+
+  useEffect(() => {
+    magicShapeRef.current = magicShapeEnabled;
+  }, [magicShapeEnabled]);
+
+  useEffect(() => {
+    onShapeSnappedRef.current = onShapeSnapped;
+  }, [onShapeSnapped]);
 
   // Periodically prune idle remote cursors
   useEffect(() => {
@@ -237,6 +252,7 @@ function Canvas({
       const pos = getPointerPos(e);
 
       if (currentRoomRef.current && socket) {
+        activeRemoteStrokeRef.current = { start: pos, points: [] };
         socket.emit("draw-start", pos);
         emitCursor(pos, true);
       } else {
@@ -280,6 +296,9 @@ function Canvas({
       ctx.lineJoin = "round";
 
       if (currentRoomRef.current && socket) {
+        if (activeRemoteStrokeRef.current) {
+          activeRemoteStrokeRef.current.points.push({ x: pos.x, y: pos.y, color, size });
+        }
         socket.emit("drawing", { x: pos.x, y: pos.y, color, size });
         emitCursor(pos, true);
       } else if (activeLocalStrokeRef.current) {
@@ -301,13 +320,34 @@ function Canvas({
     function finishDrawing(e) {
       if (!painting) return;
       painting = false;
+
+      const completedLocal = activeLocalStrokeRef.current;
+      const completedRemote = activeRemoteStrokeRef.current;
       activeLocalStrokeRef.current = null;
+      activeRemoteStrokeRef.current = null;
 
       ctx.beginPath();
       ctx.globalCompositeOperation = "source-over";
 
       if (currentRoomRef.current && socket) {
         socket.emit("stroke-end");
+        if (magicShapeRef.current && completedRemote) {
+          const snapped = detectAndSnapShape(completedRemote);
+          if (snapped) {
+            socket.emit("replace-last-stroke", snapped.stroke);
+            onShapeSnappedRef.current?.(snapped.shape);
+          }
+        }
+      } else if (magicShapeRef.current && completedLocal) {
+        const snapped = detectAndSnapShape(completedLocal);
+        if (snapped) {
+          const idx = localStrokesRef.current.lastIndexOf(completedLocal);
+          if (idx !== -1) {
+            localStrokesRef.current[idx] = snapped.stroke;
+            redrawAll(localStrokesRef.current);
+            onShapeSnappedRef.current?.(snapped.shape);
+          }
+        }
       }
 
       if (e.pointerId !== undefined && canvas.hasPointerCapture(e.pointerId)) {
@@ -354,6 +394,20 @@ function Canvas({
         });
       }
     };
+
+    // Provide a clean white-background PNG data URL for AI grading
+    if (captureRef) {
+      captureRef.current = () => {
+        const exportCanvas = document.createElement("canvas");
+        exportCanvas.width = canvas.width;
+        exportCanvas.height = canvas.height;
+        const exportCtx = exportCanvas.getContext("2d");
+        exportCtx.fillStyle = "#ffffff";
+        exportCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+        exportCtx.drawImage(canvas, 0, 0);
+        return exportCanvas.toDataURL("image/png");
+      };
+    }
 
     // Export on a crisp white background as a true .png file
     const handleDownload = () => {
@@ -415,7 +469,7 @@ function Canvas({
 
       resizeObserver.disconnect();
     };
-  }, [socket]);
+  }, [socket, captureRef]);
 
   const cursorsList = Object.values(remoteCursors);
 

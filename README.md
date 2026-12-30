@@ -1,6 +1,9 @@
 <div align="center">
 
-  <h1>Canvas.io</h1>
+  <img src="./docs/banner.png" alt="Canvas.io — Sketch together. Think clearer." width="100%" />
+
+  <br />
+  <br />
 
   <h3>Sketch together. Think clearer.</h3>
 
